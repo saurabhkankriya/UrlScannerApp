@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Scanner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="https://unpkg.com/ocrad.js@1.0.2/ocrad.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>URL Scanner</h1>
+        <div id="camera-container">
+            <video id="camera-feed" autoplay playsinline></video>
+            <canvas id="overlay"></canvas>
+        </div>
+        <div id="manual-input">
+            <input type="text" id="url-input" placeholder="Enter a URL manually">
+            <button id="add-url">Add URL</button>
+        </div>
+        <button id="test-mode-button">Enable Test Mode</button>
+        <div id="url-list"></div>
+    </div>
+    <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/url_detector.js') }}"></script>
+</body>
+</html>
