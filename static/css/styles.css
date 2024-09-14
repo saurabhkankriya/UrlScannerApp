@@ -11,7 +11,7 @@ body {
     box-sizing: border-box;
 }
 
-h1, h2 {
+h1 {
     text-align: center;
     color: #333;
 }
@@ -37,48 +37,17 @@ h1, h2 {
     height: 100%;
 }
 
-#url-list, #url-history {
+#url-list {
     margin-top: 20px;
 }
 
-.url-item, .history-item {
+.url-item {
     background-color: #fff;
     border: 1px solid #ddd;
     border-radius: 4px;
     padding: 10px;
     margin-bottom: 10px;
     word-break: break-all;
-}
-
-.history-item {
-    font-size: 0.9em;
-    color: #666;
-}
-
-#manual-input {
-    margin-top: 20px;
-    display: flex;
-    justify-content: center;
-}
-
-#url-input {
-    flex-grow: 1;
-    max-width: 300px;
-    padding: 5px;
-    margin-right: 10px;
-}
-
-#add-url, #test-mode-button {
-    padding: 5px 10px;
-    background-color: #4CAF50;
-    color: white;
-    border: none;
-    cursor: pointer;
-}
-
-#test-mode-button {
-    display: block;
-    margin: 20px auto;
 }
 
 @media (max-width: 768px) {
@@ -88,9 +57,5 @@ h1, h2 {
 
     h1 {
         font-size: 24px;
-    }
-
-    h2 {
-        font-size: 20px;
     }
 }
