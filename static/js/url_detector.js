@@ -1,6 +1,7 @@
 const urlList = document.getElementById('url-list');
 const urlInput = document.getElementById('url-input');
 const addUrlButton = document.getElementById('add-url');
+const urlHistory = document.getElementById('url-history');
 let detectedUrls = new Set();
 let isTestMode = false;
 
@@ -34,7 +35,6 @@ function detectUrls() {
         const text = OCRAD(imageData);
         console.log('Detected text:', text);
 
-        // Improved URL detection algorithm
         const urlRegex = /(https?:\/\/[^\s]+)|(www\.[^\s]+)|([\w-]+\.[\w-]+\.[^\s]+)/gi;
         const urls = text.match(urlRegex) || [];
 
@@ -106,7 +106,47 @@ function addUrlToList(url) {
         });
         urlList.appendChild(urlItem);
         console.log('Added URL to list:', url);
+        addUrlToHistory(url);
     }
+}
+
+function addUrlToHistory(url) {
+    fetch('/add_url', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url: url }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            console.log('URL added to history:', url);
+            updateUrlHistory();
+        } else {
+            console.error('Error adding URL to history:', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error adding URL to history:', error);
+    });
+}
+
+function updateUrlHistory() {
+    fetch('/get_history')
+    .then(response => response.json())
+    .then(data => {
+        urlHistory.innerHTML = '';
+        data.forEach(item => {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.textContent = `${item.url} (${item.timestamp})`;
+            urlHistory.appendChild(historyItem);
+        });
+    })
+    .catch(error => {
+        console.error('Error fetching URL history:', error);
+    });
 }
 
 addUrlButton.addEventListener('click', () => {
@@ -196,16 +236,16 @@ function toggleTestMode() {
     testModeButton.textContent = isTestMode ? 'Disable Test Mode' : 'Enable Test Mode';
 }
 
-// Initialize
 window.addEventListener('load', () => {
     if (testOCRAD()) {
         startUrlDetection();
     }
     
-    // Add test mode button
     const testModeButton = document.createElement('button');
     testModeButton.id = 'test-mode-button';
     testModeButton.textContent = 'Enable Test Mode';
     testModeButton.addEventListener('click', toggleTestMode);
     document.body.appendChild(testModeButton);
+
+    updateUrlHistory();
 });
