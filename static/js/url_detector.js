@@ -2,6 +2,7 @@ const urlList = document.getElementById('url-list');
 const urlInput = document.getElementById('url-input');
 const addUrlButton = document.getElementById('add-url');
 let detectedUrls = new Set();
+let urlHistory = [];
 let isTestMode = false;
 
 function isValidUrl(str) {
@@ -14,6 +15,25 @@ function isValidUrl(str) {
     return !!pattern.test(str);
 }
 
+function preProcessImage(imageData) {
+    console.log('Pre-processing image...');
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = imageData.width;
+    canvas.height = imageData.height;
+    ctx.putImageData(imageData, 0, 0);
+
+    // Apply contrast
+    ctx.filter = 'contrast(150%)';
+    ctx.drawImage(canvas, 0, 0);
+
+    // Apply sharpening
+    ctx.filter = 'sharpen(1)';
+    ctx.drawImage(canvas, 0, 0);
+
+    return ctx.getImageData(0, 0, canvas.width, canvas.height);
+}
+
 function detectUrls() {
     console.log('Detecting URLs...');
     if (!overlay) {
@@ -22,7 +42,8 @@ function detectUrls() {
     }
 
     try {
-        const imageData = ctx.getImageData(0, 0, overlay.width, overlay.height);
+        let imageData = ctx.getImageData(0, 0, overlay.width, overlay.height);
+        imageData = preProcessImage(imageData);
         
         if (typeof OCRAD === 'undefined') {
             console.error('OCRAD library not loaded');
@@ -35,7 +56,7 @@ function detectUrls() {
         console.log('Detected text:', text);
 
         // Improved URL detection algorithm
-        const urlRegex = /(https?:\/\/[^\s]+)|(www\.[^\s]+)|([\w-]+\.[\w-]+\.[^\s]+)/gi;
+        const urlRegex = /(https?:\/\/[^\s]+)|(www\.[^\s]+)|([\w-]+\.[\w-]+(\.[^\s]+)+)/gi;
         const urls = text.match(urlRegex) || [];
 
         ctx.clearRect(0, 0, overlay.width, overlay.height);
@@ -98,15 +119,26 @@ function drawRectangle(rect) {
 function addUrlToList(url) {
     if (!detectedUrls.has(url)) {
         detectedUrls.add(url);
-        const urlItem = document.createElement('div');
-        urlItem.className = 'url-item';
-        urlItem.textContent = url;
-        urlItem.addEventListener('click', () => {
-            window.open(url.startsWith('http') ? url : `http://${url}`, '_blank');
-        });
-        urlList.appendChild(urlItem);
+        urlHistory.push({url: url, timestamp: new Date().toISOString()});
+        updateUrlList();
         console.log('Added URL to list:', url);
     }
+}
+
+function updateUrlList() {
+    urlList.innerHTML = '';
+    urlHistory.slice().reverse().forEach(item => {
+        const urlItem = document.createElement('div');
+        urlItem.className = 'url-item';
+        urlItem.innerHTML = `
+            <span class="url-text">${item.url}</span>
+            <span class="url-timestamp">${new Date(item.timestamp).toLocaleString()}</span>
+        `;
+        urlItem.addEventListener('click', () => {
+            window.open(item.url.startsWith('http') ? item.url : `http://${item.url}`, '_blank');
+        });
+        urlList.appendChild(urlItem);
+    });
 }
 
 addUrlButton.addEventListener('click', () => {
